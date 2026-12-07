@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       KC Zamówienie
  * Description:       Czytelniejszy, bardziej kontrastowy formularz koszyka i zamówienia (większa czcionka), ceny tylko brutto, przełącznik klient prywatny / firma (nazwa firmy, NIP) i rozbicie netto / VAT / brutto dla faktury.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Author:            KC System
  * License:           GPL-2.0-or-later
  * Requires at least: 6.4
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KCZ_VERSION', '1.1.0' );
+define( 'KCZ_VERSION', '1.1.1' );
 define( 'KCZ_FILE', __FILE__ );
 define( 'KCZ_FIELD', 'kc/nip' );
 // Klucz meta, pod którym WooCommerce zapisuje dodatkowe pole z sekcji "contact" w zamówieniu.
@@ -50,30 +50,6 @@ function kcz_nip_valid( $nip ) {
 	}
 	$check = $sum % 11;
 	return 10 !== $check && $check === (int) $nip[9];
-}
-
-/**
- * Reguła JSON Schema: warunek na polu "Kupuję na firmę" (pole w sekcji kontaktowej).
- *
- * @param bool $is_company Czy pole ma być spełnione, gdy zaznaczono "firma" (true) czy "prywatny" (false).
- * @return array
- */
-function kcz_company_rule( $is_company ) {
-	$cond = array( 'const' => true );
-	return array(
-		'type'       => 'object',
-		'properties' => array(
-			'checkout' => array(
-				'properties' => array(
-					'additional_fields' => array(
-						'properties' => array(
-							'kc/is_company' => $is_company ? $cond : array( 'not' => $cond ),
-						),
-					),
-				),
-			),
-		),
-	);
 }
 
 /**
@@ -137,21 +113,9 @@ add_action(
 				),
 				$field
 			);
-			// Reguły warunkowe (WooCommerce >= 9.9). Gdyby się nie powiodły, pole działa bez nich,
-			// a widoczność wymusza skrypt, wymaganie sprawdza walidacja serwerowa poniżej.
-			try {
-				woocommerce_register_additional_checkout_field(
-					array_merge(
-						$args,
-						array(
-							'required' => kcz_company_rule( true ),
-							'hidden'   => kcz_company_rule( false ),
-						)
-					)
-				);
-			} catch ( Throwable $e ) {
-				woocommerce_register_additional_checkout_field( $args );
-			}
+			// Bez reguł warunkowych WooCommerce: widoczność pól przełącza skrypt (assets/checkout.js),
+			// a wymaganie nazwy i NIP-u dla firmy sprawdza walidacja serwerowa poniżej.
+			woocommerce_register_additional_checkout_field( $args );
 		}
 	}
 );

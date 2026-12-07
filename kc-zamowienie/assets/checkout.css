@@ -268,3 +268,27 @@ body.woocommerce-cart .entry-content a:not(.wc-block-components-button) {
 	box-sizing: border-box;
 	margin: 16px 0 !important;
 }
+
+/* Tekst wstępu strony (w motywie Envo Shop jest w .single-entry-summary, nie w .entry-content) */
+body.woocommerce-checkout .single-entry-summary p,
+body.woocommerce-cart .single-entry-summary p,
+body.woocommerce-checkout .main-content-page p,
+body.woocommerce-cart .main-content-page p {
+	font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+	font-size: 18px !important;
+	font-weight: 400 !important;
+	line-height: 1.55 !important;
+	color: #111 !important;
+}
+
+body.woocommerce-checkout .single-entry-summary p strong,
+body.woocommerce-cart .single-entry-summary p strong {
+	font-weight: 700 !important;
+}
+
+body.woocommerce-checkout .single-entry-summary p a,
+body.woocommerce-cart .single-entry-summary p a {
+	color: #2f6600 !important;
+	font-weight: 600 !important;
+	text-decoration: underline !important;
+}
