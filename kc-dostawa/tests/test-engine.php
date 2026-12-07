@@ -90,7 +90,7 @@ check( '35-001 / 1000,00 zł / drobnica → gratis', 1 === count( $r ) && isset(
 $r = run( pkg( '35-001', 400 ) );
 check( '35-001 / 400 zł / drobnica → Orlen 15, Paczkomat 24, DPD 30, kurier 29', 15.0 === gross_of( $r['kcd_auto:orlen'] ) && 24.0 === gross_of( $r['kcd_auto:paczkomat'] ) && 30.0 === gross_of( $r['kcd_auto:dpd'] ) && 29.0 === gross_of( $r['kcd_auto:inpost_k'] ) && ! isset( $r['kcd_auto:paleta'] ) && ! isset( $r['kcd_auto:free'] ), json_encode( labels( $r ) ) );
 
-$r = run( pkg( '35-001', 400, 'klasa-c' ) );
+$r = run( pkg( '35-001', 400, 'paczka-c' ) );
 check( '35-001 / 400 zł / klasa C → kurier 38', 38.0 === gross_of( $r['kcd_auto:inpost_k'] ) );
 
 $r = run( pkg( '40-001', 3000, 'paleta' ) );

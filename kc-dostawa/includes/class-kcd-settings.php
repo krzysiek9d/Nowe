@@ -46,7 +46,7 @@ final class KCD_Settings {
 				'orlen'      => self::carrier( 'Orlen Paczka – odbiór w punkcie', 'parcel', 15, 'gross', 10 ),
 				'paczkomat'  => self::carrier( 'InPost Paczkomat', 'parcel', 24, 'gross', 20 ),
 				'dpd'        => self::carrier( 'Kurier DPD', 'parcel', 30, 'gross', 30 ),
-				'inpost_k'   => self::carrier( 'Kurier InPost', 'parcel', 29, 'gross', 40, 'klasa-c=38' ),
+				'inpost_k'   => self::carrier( 'Kurier InPost', 'parcel', 29, 'gross', 40, 'paczka-c=38' ),
 				'paleta'     => self::carrier( 'Paleta DHL/DPD – dostawa na adres lub budowę', 'pallet', 250, 'net', 50 ),
 			),
 			'logging'     => 0,

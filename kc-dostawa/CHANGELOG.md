@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.0.0
-- Pierwsze wydanie.
+- Pierwsze wydanie (domyślna klasa „InPost kurier C": paczka-c).
 - Silnik stawek: przewoźnicy (paczka/paleta), koszt brutto/netto, koszt wg klasy wysyłki, limity wagi i wartości, kolejność, opis.
 - Regionalna darmowa dostawa po kodach pocztowych (zakresy, prefiksy, pojedyncze kody) od progu wartości koszyka brutto.
 - Trzy tryby pracy: wyłączny, dokładaj, tylko metoda w strefie. Działanie bez konfiguracji stref wysyłki.

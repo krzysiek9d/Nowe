@@ -27,7 +27,7 @@ W archiwum musi być jeden folder główny `kc-dostawa/` z plikiem `kc-dostawa.p
    - *Dokładaj*: nasze stawki pojawiają się obok stawek innych metod.
    - *Tylko metoda w strefie*: dodaj metodę „KC Dostawa" w strefie (WooCommerce → Ustawienia → Wysyłka → strefa → Dodaj metodę). Stawki liczy ta metoda.
 3. **Darmowa dostawa**: próg (domyślnie 1000 zł brutto), zakresy kodów, nazwa, „ukryj pozostałe metody". Opcjonalnie ogranicz regułę do klasy wysyłki.
-4. **Przewoźnicy**: koszt, brutto/netto, kolejność, koszt wg klasy, limity wagi i wartości, opis. Domyślnie: Orlen 15 zł, InPost Paczkomat 24 zł, DPD 30 zł, InPost kurier 29 zł (klasa o slugu `klasa-c`: 38 zł), paleta 250 zł netto (307,50 zł brutto).
+4. **Przewoźnicy**: koszt, brutto/netto, kolejność, koszt wg klasy, limity wagi i wartości, opis. Domyślnie: Orlen 15 zł, InPost Paczkomat 24 zł, DPD 30 zł, InPost kurier 29 zł (klasa o slugu `paczka-c`: 38 zł), paleta 250 zł netto (307,50 zł brutto).
 5. **Wycena zapasowa**: gdy żadna metoda nie zwróci stawki, klient widzi „Wycena indywidualna". Przy koszcie 0 zł zamówienie przechodzi bez kosztu dostawy, więc ustaw kwotę, jeśli nie chcesz wyceniać po fakcie.
 6. Zapisz. Zapis czyści cache stawek.
 
@@ -65,7 +65,7 @@ Testy działają bez WordPressa (z atrapami) i obejmują tabelę akceptacyjną, 
 ## Założenia i ograniczenia
 
 - Próg liczony od brutto (line_total + line_tax) po rabatach; koszty dostawy i kupony wolnej dostawy nie wchodzą do progu.
-- Slug klasy dla „InPost kurier klasa C" (`klasa-c`) i klasy paletowej (`paleta`) są **założeniami**. Sprawdź je w panelu i popraw, jeśli w sklepie nazywają się inaczej (lista klas jest w ustawieniach).
+- Slug klasy dla „InPost kurier klasa C" (`paczka-c`) i klasy paletowej (`paleta`) są **założeniami**. Sprawdź je w panelu i popraw, jeśli w sklepie nazywają się inaczej (lista klas jest w ustawieniach).
 - Wagę liczymy z pól wagi produktów. Produkt bez wagi liczy się jako 0.
 - Tryb *wyłączny* ukrywa też stawki innych wtyczek dostaw (np. epaka.pl). Użyj trybu *dokładaj*, jeśli ich potrzebujesz.
 - Jeśli filtr innej wtyczki działa po `woocommerce_package_rates` z wyższym priorytetem niż nasz i usuwa stawki, wtyczka tego nie obejdzie. Diagnostyka wskaże winowajcę, a priorytet można zmienić w ustawieniach.
