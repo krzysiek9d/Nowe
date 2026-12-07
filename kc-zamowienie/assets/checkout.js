@@ -14,6 +14,7 @@
 	var useEffect = wp.element.useEffect;
 	var useSelect = wp.data.useSelect;
 	var FIELD = 'kc/nip';
+	var FIELD_COMPANY = 'kc/is_company';
 
 	function normalize( v ) {
 		return String( v || '' ).toUpperCase().replace( /^PL/, '' ).replace( /\D/g, '' );
@@ -33,18 +34,18 @@
 	}
 
 	/** Wartość pola NIP ze store'a bloków (różne wersje WC zwracają różny kształt). */
-	function nipFromStore( select ) {
+	function fieldFromStore( select, id ) {
 		try {
 			var store = select( 'wc/store/checkout' );
 			var fields = store && store.getAdditionalFields ? store.getAdditionalFields() : null;
 			if ( fields ) {
-				if ( fields[ FIELD ] !== undefined ) {
-					return fields[ FIELD ];
+				if ( fields[ id ] !== undefined ) {
+					return fields[ id ];
 				}
 				var groups = [ 'contact', 'order', 'other' ];
 				for ( var i = 0; i < groups.length; i++ ) {
-					if ( fields[ groups[ i ] ] && fields[ groups[ i ] ][ FIELD ] !== undefined ) {
-						return fields[ groups[ i ] ][ FIELD ];
+					if ( fields[ groups[ i ] ] && fields[ groups[ i ] ][ id ] !== undefined ) {
+						return fields[ groups[ i ] ][ id ];
 					}
 				}
 			}
@@ -60,27 +61,34 @@
 	}
 
 	function Breakdown() {
-		var fromStore = useSelect( nipFromStore, [] );
+		var fromStore = useSelect( function ( select ) {
+			return fieldFromStore( select, FIELD );
+		}, [] );
+		var companyStore = useSelect( function ( select ) {
+			return fieldFromStore( select, FIELD_COMPANY );
+		}, [] );
 		var totals = useSelect( function ( select ) {
 			var cart = select( 'wc/store/cart' );
 			return cart && cart.getCartTotals ? cart.getCartTotals() : null;
 		}, [] );
 
 		// Zapasowo czytamy też pole z DOM (gdyby store zwracał inną strukturę).
-		var domState = useState( '' );
+		var domState = useState( { nip: '', company: false } );
 		var fromDom = domState[ 0 ];
 		useEffect( function () {
 			var t = setInterval( function () {
 				var input = document.querySelector( 'input[id$="kc-nip"]' );
-				domState[ 1 ]( input ? input.value : '' );
+				var box = document.querySelector( 'input[id$="kc-is_company"]' );
+				domState[ 1 ]( { nip: input ? input.value : '', company: !! ( box && box.checked ) } );
 			}, 600 );
 			return function () {
 				clearInterval( t );
 			};
 		}, [] );
 
-		var nip = normalize( fromStore || fromDom );
-		if ( ! totals || nip.length === 0 ) {
+		var isCompany = !! ( companyStore || fromDom.company );
+		var nip = normalize( fromStore || fromDom.nip );
+		if ( ! totals || ! isCompany || nip.length === 0 ) {
 			return null;
 		}
 
@@ -112,6 +120,25 @@
 			row( 'Razem brutto', money( gross, totals ), 'kcz-invoice__row--gross' )
 		);
 	}
+
+	/**
+	 * Zabezpieczenie: gdy reguły warunkowe WooCommerce nie zadziałają, ukrywamy pola firmy
+	 * dla klienta prywatnego (i pokazujemy po zaznaczeniu "Kupuję na firmę").
+	 */
+	function toggleCompanyFields() {
+		var box = document.querySelector( 'input[id$="kc-is_company"]' );
+		if ( ! box ) {
+			return;
+		}
+		[ 'input[id$="kc-company_name"]', 'input[id$="kc-nip"]' ].forEach( function ( sel ) {
+			var input = document.querySelector( sel );
+			var wrap = input && input.closest( '.wc-block-components-text-input, .wc-block-components-address-form__field' );
+			if ( wrap ) {
+				wrap.style.display = box.checked ? '' : 'none';
+			}
+		} );
+	}
+	setInterval( toggleCompanyFields, 400 );
 
 	wp.plugins.registerPlugin( 'kc-zamowienie-invoice', {
 		scope: 'woocommerce-checkout',
