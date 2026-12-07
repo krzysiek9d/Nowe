@@ -1,0 +1,270 @@
+/*
+ * KC Zamówienie – kontrast i czytelność koszyka oraz zamówienia.
+ * Motyw używa cienkiej czcionki Open Sans Condensed (waga 300); tu zastępujemy ją zwykłą, grubszą.
+ */
+body.woocommerce-checkout,
+body.woocommerce-cart {
+	--kcz-text: #111;
+	--kcz-border: #3a3f44;
+	--kcz-accent: #2f6600;
+	--kcz-accent-dark: #1f4700;
+}
+
+body.woocommerce-checkout .entry-content,
+body.woocommerce-cart .entry-content,
+.wp-block-woocommerce-checkout,
+.wp-block-woocommerce-cart {
+	font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+	font-size: 18px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: var(--kcz-text, #111);
+}
+
+/* Wszystkie elementy bloków dziedziczą nową czcionkę i wagę. */
+.wp-block-woocommerce-checkout *,
+.wp-block-woocommerce-cart * {
+	font-family: inherit;
+	font-stretch: 100%;
+}
+
+/* Nagłówki sekcji */
+.wc-block-components-checkout-step__title,
+.wp-block-woocommerce-checkout .wc-block-components-title,
+.wp-block-woocommerce-cart .wc-block-components-title {
+	font-size: 24px;
+	font-weight: 700;
+	color: #000;
+}
+
+/* Pola formularza */
+.wp-block-woocommerce-checkout .wc-block-components-text-input input,
+.wp-block-woocommerce-checkout .wc-block-components-textarea,
+.wp-block-woocommerce-checkout .wc-block-components-country-input select,
+.wp-block-woocommerce-checkout .wc-block-components-state-input select,
+.wp-block-woocommerce-checkout .wc-blocks-components-select__select,
+.wp-block-woocommerce-cart .wc-block-components-text-input input {
+	font-size: 18px;
+	font-weight: 500;
+	color: #000;
+	background: #fff;
+	border: 2px solid var(--kcz-border, #3a3f44);
+	border-radius: 6px;
+	min-height: 3.6em;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-text-input label,
+.wp-block-woocommerce-checkout .wc-block-components-text-input.is-active label,
+.wp-block-woocommerce-checkout .wc-blocks-components-select__label {
+	font-size: 17px;
+	font-weight: 600;
+	color: #222;
+	opacity: 1;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-text-input input:focus,
+.wp-block-woocommerce-checkout .wc-block-components-textarea:focus,
+.wp-block-woocommerce-checkout select:focus {
+	outline: 3px solid var(--kcz-accent, #2f6600);
+	outline-offset: 1px;
+	border-color: var(--kcz-accent, #2f6600);
+	box-shadow: none;
+}
+
+.wc-block-components-text-input.has-error input,
+.wc-block-components-text-input.has-error input:focus {
+	border-color: #b00020;
+}
+
+.wc-block-components-validation-error,
+.wc-block-components-validation-error p {
+	font-size: 16px;
+	font-weight: 600;
+	color: #b00020;
+}
+
+/* Pola wyboru, opisy, drobny tekst */
+.wp-block-woocommerce-checkout .wc-block-components-checkbox__label,
+.wp-block-woocommerce-checkout .wc-block-components-radio-control__label,
+.wp-block-woocommerce-checkout .wc-block-components-radio-control__description,
+.wp-block-woocommerce-checkout .wc-block-components-radio-control__secondary-label,
+.wp-block-woocommerce-checkout .wc-block-components-checkout-step__description,
+.wp-block-woocommerce-checkout .wc-block-checkout__terms,
+.wp-block-woocommerce-checkout .wc-block-components-text-input + .wc-block-components-checkbox,
+.wp-block-woocommerce-checkout .wc-block-components-address-form__address_2-toggle {
+	font-size: 17px;
+	font-weight: 500;
+	color: var(--kcz-text, #111);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkbox .wc-block-components-checkbox__input[type="checkbox"],
+.wp-block-woocommerce-checkout .wc-block-components-radio-control__input {
+	border: 2px solid var(--kcz-border, #3a3f44);
+	min-width: 1.4em;
+	min-height: 1.4em;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-radio-control-accordion-option,
+.wp-block-woocommerce-checkout .wc-block-components-radio-control__option {
+	border: 2px solid var(--kcz-border, #3a3f44);
+	border-radius: 6px;
+}
+
+/* Linki (zielony motywu miał za mały kontrast na białym tle) */
+.entry-content a,
+.wp-block-woocommerce-checkout a,
+.wp-block-woocommerce-cart a:not(.wc-block-components-button) {
+	color: var(--kcz-accent, #2f6600);
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+/* Podsumowanie zamówienia */
+.wc-block-components-order-summary-item__description,
+.wc-block-components-product-name,
+.wc-block-components-product-metadata,
+.wc-block-components-totals-item,
+.wc-block-components-totals-item__label,
+.wc-block-components-totals-item__value,
+.wc-block-components-order-summary__button-text {
+	font-size: 17px;
+	font-weight: 500;
+	color: var(--kcz-text, #111);
+}
+
+.wc-block-components-product-price,
+.wc-block-components-product-price__value {
+	font-size: 17px;
+	font-weight: 600;
+}
+
+.wc-block-components-totals-footer-item {
+	font-size: 22px;
+	font-weight: 700;
+}
+
+.wc-block-components-totals-footer-item .wc-block-components-totals-item__value {
+	font-size: 24px;
+	font-weight: 800;
+}
+
+/* Ceny tylko brutto: ukrywamy dopiski o podatku ("Zawiera ... w podatkach") */
+.wc-block-components-totals-footer-item-tax,
+.wc-block-components-totals-taxes,
+.wc-block-components-product-price__regular + .wc-block-components-product-price__suffix {
+	display: none !important;
+}
+
+/* Przycisk "Kupuję i płacę" */
+.wc-block-components-checkout-place-order-button,
+.wp-block-woocommerce-cart .wc-block-cart__submit-button {
+	font-size: 20px;
+	font-weight: 700;
+	padding: 1.1em 1.4em;
+	background: var(--kcz-accent, #2f6600);
+	color: #fff;
+	border: 2px solid var(--kcz-accent-dark, #1f4700);
+	border-radius: 6px;
+	min-height: 3.4em;
+}
+
+.wc-block-components-checkout-place-order-button:hover,
+.wp-block-woocommerce-cart .wc-block-cart__submit-button:hover {
+	background: var(--kcz-accent-dark, #1f4700);
+	color: #fff;
+}
+
+.wc-block-components-checkout-place-order-button:focus-visible,
+.wp-block-woocommerce-cart .wc-block-cart__submit-button:focus-visible {
+	outline: 3px solid #000;
+	outline-offset: 2px;
+}
+
+/* Rozbicie netto / VAT / brutto dla faktury na firmę */
+.kcz-invoice {
+	margin: 16px 0 0;
+	padding: 16px 20px;
+	border: 2px solid var(--kcz-border, #3a3f44);
+	border-radius: 6px;
+	background: #f4f8ee;
+	color: #000;
+	font-size: 17px;
+}
+
+.kcz-invoice__title {
+	margin: 0 0 8px;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.kcz-invoice__row {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 4px 0;
+	font-weight: 500;
+}
+
+.kcz-invoice__row--gross {
+	margin-top: 6px;
+	padding-top: 8px;
+	border-top: 2px solid var(--kcz-border, #3a3f44);
+	font-size: 20px;
+	font-weight: 800;
+}
+
+.kcz-invoice__hint {
+	margin: 0;
+	font-weight: 600;
+	color: #b00020;
+}
+
+@media (max-width: 600px) {
+	.wp-block-woocommerce-checkout .wc-block-components-text-input input {
+		font-size: 17px;
+	}
+}
+
+/* Poprawki specyficzności względem motywu (tekst wstępu, drobny tekst, przycisk, ramka faktury) */
+body.woocommerce-checkout .entry-content p,
+body.woocommerce-cart .entry-content p {
+	font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+	font-size: 18px !important;
+	font-weight: 400 !important;
+	line-height: 1.55 !important;
+	color: #111 !important;
+}
+
+body.woocommerce-checkout .entry-content a,
+body.woocommerce-cart .entry-content a:not(.wc-block-components-button) {
+	color: #2f6600 !important;
+	font-weight: 600 !important;
+	text-decoration: underline !important;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-order-summary-item__description *,
+.wp-block-woocommerce-checkout .wc-block-checkout__guest-checkout-notice,
+.wp-block-woocommerce-checkout .wc-block-components-product-metadata *,
+.wp-block-woocommerce-checkout .wc-block-components-checkout-step__description,
+.wp-block-woocommerce-cart .wc-block-components-product-metadata * {
+	font-size: 16px !important;
+	font-weight: 500 !important;
+	color: #111 !important;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-order-summary-item__description .wc-block-components-product-name {
+	font-size: 17px !important;
+	font-weight: 700 !important;
+}
+
+.wc-block-components-checkout-place-order-button .wc-block-components-button__text,
+.wp-block-woocommerce-cart .wc-block-cart__submit-button .wc-block-components-button__text {
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.kcz-invoice {
+	padding: 16px 20px !important;
+	box-sizing: border-box;
+	margin: 16px 0 !important;
+}
