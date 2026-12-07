@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- Domyślny slug klasy C: paczka-c (poprawka numeru wersji w nagłówku).
+
 ## 1.0.0
 - Pierwsze wydanie (domyślna klasa „InPost kurier C": paczka-c).
 - Silnik stawek: przewoźnicy (paczka/paleta), koszt brutto/netto, koszt wg klasy wysyłki, limity wagi i wartości, kolejność, opis.

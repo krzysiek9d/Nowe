@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       KC Dostawa
  * Description:       Metody i koszty dostawy (paczki, palety) oraz regionalna darmowa dostawa po kodach pocztowych. Działa niezależnie od konfiguracji stref wysyłki, z wbudowaną diagnostyką.
- * Version:           1.0.0
+ * Version:           1.0.2
  * Author:            KC System
  * License:           GPL-2.0-or-later
  * Requires at least: 6.4
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KCD_VERSION', '1.0.0' );
+define( 'KCD_VERSION', '1.0.2' );
 define( 'KCD_FILE', __FILE__ );
 define( 'KCD_DIR', plugin_dir_path( __FILE__ ) );
 
