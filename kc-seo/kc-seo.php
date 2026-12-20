@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KC SEO i AI
  * Description: SEO, GEO i AIEO dla sklepu KC System: dane strukturalne (Schema.org), Open Graph, opisy meta, canonical, robots, mapa witryny, llms.txt.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: KC System
  * Requires PHP: 7.4
  * Text Domain: kc-seo
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KCSEO_VERSION', '1.0.0' );
+define( 'KCSEO_VERSION', '1.0.1' );
 
 final class KC_SEO {
 
@@ -65,6 +65,7 @@ final class KC_SEO {
 	public static function clean_text( $html ) {
 		$html = preg_replace( '#<(style|script)\b[^>]*>.*?</\1>#si', ' ', (string) $html );
 		$html = strip_shortcodes( $html );
+		$html = preg_replace( '#<(?:/?(?:p|div|br|li|ul|ol|h[1-6]|tr|td|th|section|article|table)\b)[^>]*>#i', ' ', $html );
 		$html = wp_strip_all_tags( $html );
 		$html = html_entity_decode( $html, ENT_QUOTES, 'UTF-8' );
 		$html = preg_replace( '/\s+/u', ' ', $html );
