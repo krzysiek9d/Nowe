@@ -1,7 +1,7 @@
 <?php
 // Proste testy czystych funkcji pomocniczych (bez WordPressa): php tests/test-helpers.php
 define( 'ABSPATH', __DIR__ );
-function add_action() {} function add_filter() {} function apply_filters( $t, $v ) { return $v; }
+function add_action() {} function add_filter() {} function register_deactivation_hook() {} function apply_filters( $t, $v ) { return $v; }
 function strip_shortcodes( $s ) { return preg_replace( '/\[[^\]]+\]/', '', $s ); }
 function wp_strip_all_tags( $s ) { return trim( strip_tags( $s ) ); }
 require __DIR__ . '/../kc-seo.php';
