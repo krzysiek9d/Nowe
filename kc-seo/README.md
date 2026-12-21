@@ -10,6 +10,8 @@ Lekka wtyczka SEO / GEO / AIEO dla sklepu KC System (WooCommerce). Nie zastępuj
 - robots.txt: blokada parametrów sortowania/filtrów/wyszukiwarki i wskazanie llms.txt.
 - Mapa witryny: bez użytkowników (nazwy kont), bez kategorii/tagów blogowych i tagów produktów, bez pustych stron technicznych.
 - `/llms.txt` i `/llms-full.txt`: opis firmy, zasady dostawy, kategorie, produkty z cenami (z wariantami w wersji pełnej), linki do regulaminów. Odświeżane automatycznie po zmianie produktów.
+- Strony marek (Galmet, Termica): CollectionPage z marką, okruszki, lista produktów, noindex gdy marka nie ma produktów.
+- Rozgrzewanie cache (Cache Enabler): po wyczyszczeniu cache i dwa razy dziennie odwiedza główne adresy, żeby klienci i Google dostawali szybkie strony z cache.
 - Usuwa z kodu strony nagłówki generator (wersje WordPress/WooCommerce/Elementor).
 
 ## Instalacja
@@ -17,6 +19,10 @@ Wtyczki → Dodaj nową → Wyślij wtyczkę → `kc-seo.zip` → Włącz. Po w�
 
 ## Dostosowanie
 Dane firmy: filtr `kcseo_company` (tablica w `KC_SEO::company()`).
+
+## Zmiany
+- 1.0.2: strony marek, rozgrzewanie cache, llms.txt bez noindex, sekcje Marki i Poradniki w llms.txt, nowe opisy strony głównej i sklepu.
+- 1.0.1: spacje przy usuwaniu tagów w opisach.
 
 ## Testy
 `php tests/test-helpers.php`

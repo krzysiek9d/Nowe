@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KC SEO i AI
  * Description: SEO, GEO i AIEO dla sklepu KC System: dane strukturalne (Schema.org), Open Graph, opisy meta, canonical, robots, mapa witryny, llms.txt.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: KC System
  * Requires PHP: 7.4
  * Text Domain: kc-seo
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KCSEO_VERSION', '1.0.1' );
+define( 'KCSEO_VERSION', '1.0.2' );
 
 final class KC_SEO {
 
@@ -47,8 +47,78 @@ final class KC_SEO {
 		add_filter( 'wp_sitemaps_taxonomies', array( __CLASS__, 'sitemap_taxonomies' ) );
 		add_filter( 'wp_sitemaps_posts_query_args', array( __CLASS__, 'sitemap_posts_args' ), 10, 2 );
 		add_action( 'parse_request', array( __CLASS__, 'serve_llms' ), 0 );
-		foreach ( array( 'save_post', 'woocommerce_update_product', 'woocommerce_update_product_variation', 'edited_product_cat', 'created_product_cat', 'delete_product_cat', 'trashed_post' ) as $hook ) {
+		foreach ( array( 'save_post', 'woocommerce_update_product', 'woocommerce_update_product_variation', 'edited_product_cat', 'created_product_cat', 'delete_product_cat', 'edited_product_brand', 'created_product_brand', 'delete_product_brand', 'trashed_post' ) as $hook ) {
 			add_action( $hook, array( __CLASS__, 'flush_cache' ) );
+		}
+		// Rozgrzewanie cache stron (Cache Enabler): po wyczyszczeniu cache i raz dziennie.
+		foreach ( array( 'cache_enabler_complete_cache_cleared', 'cache_enabler_site_cache_cleared', 'cache_enabler_page_cache_cleared' ) as $hook ) {
+			add_action( $hook, array( __CLASS__, 'schedule_warm' ) );
+		}
+		add_action( 'kcseo_warm', array( __CLASS__, 'warm_cache' ) );
+		add_action( 'kcseo_warm_once', array( __CLASS__, 'warm_cache' ) );
+		add_action( 'init', array( __CLASS__, 'ensure_daily_warm' ) );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Rozgrzewanie cache                                                 */
+	/* ------------------------------------------------------------------ */
+
+	public static function ensure_daily_warm() {
+		if ( ! wp_next_scheduled( 'kcseo_warm' ) ) {
+			wp_schedule_event( time() + 300, 'twicedaily', 'kcseo_warm' );
+		}
+	}
+
+	public static function schedule_warm() {
+		// Jedno zdarzenie na kilka wyczyszczeń w krótkim czasie.
+		if ( ! wp_next_scheduled( 'kcseo_warm_once' ) ) {
+			wp_schedule_single_event( time() + 60, 'kcseo_warm_once' );
+		}
+	}
+
+	public static function warm_urls() {
+		$urls = array( self::home() );
+		if ( self::wc() ) {
+			$urls[] = get_permalink( self::shop_id() );
+			foreach ( array( 'product_cat', 'product_brand' ) as $tax ) {
+				if ( ! taxonomy_exists( $tax ) ) {
+					continue;
+				}
+				$terms = get_terms( array( 'taxonomy' => $tax, 'hide_empty' => true ) );
+				if ( $terms && ! is_wp_error( $terms ) ) {
+					foreach ( $terms as $t ) {
+						$urls[] = get_term_link( $t );
+					}
+				}
+			}
+			foreach ( (array) wc_get_products( array( 'status' => 'publish', 'limit' => 60, 'return' => 'ids' ) ) as $id ) {
+				$urls[] = get_permalink( $id );
+			}
+		}
+		foreach ( get_posts( array( 'post_type' => array( 'post', 'page' ), 'post_status' => 'publish', 'numberposts' => 60, 'fields' => 'ids' ) ) as $id ) {
+			if ( ! in_array( (int) $id, self::thin_ids(), true ) ) {
+				$urls[] = get_permalink( $id );
+			}
+		}
+		$urls = array_values( array_unique( array_filter( array_map( 'strval', $urls ), function ( $u ) {
+			return '' !== $u && 0 === strpos( $u, 'http' );
+		} ) ) );
+		return array_slice( $urls, 0, 80 );
+	}
+
+	public static function warm_cache() {
+		$start = time();
+		foreach ( self::warm_urls() as $u ) {
+			if ( time() - $start > 120 ) {
+				break;
+			}
+			wp_remote_get( $u, array(
+				'timeout'     => 20,
+				'redirection' => 2,
+				'user-agent'  => 'Mozilla/5.0 (compatible; KC-SEO cache warmer)',
+				'headers'     => array( 'Accept' => 'text/html,application/xhtml+xml' ),
+				'cookies'     => array(),
+			) );
 		}
 	}
 
@@ -139,7 +209,7 @@ final class KC_SEO {
 				$noindex = true;
 			}
 			if ( self::wc() ) {
-				if ( is_tax( 'product_cat' ) && ! is_paged() ) {
+				if ( is_tax( array( 'product_cat', 'product_brand' ) ) && ! is_paged() ) {
 					global $wp_query;
 					if ( 0 === (int) $wp_query->found_posts ) {
 						$noindex = true;
@@ -287,10 +357,10 @@ final class KC_SEO {
 				}
 			}
 			if ( is_front_page() ) {
-				$d = 'KC System z Rzeszowa: bufory CO, zasobniki i wymienniki c.w.u. oraz akcesoria do pomp ciepła. Ceny brutto, dostawa na Podkarpaciu, doradztwo techniczne.';
+				$d = 'Zbiorniki buforowe i zasobniki c.w.u. Galmet i Termica do pomp ciepła. Sklep KC System z Rzeszowa: ceny brutto, dostawa gratis na Podkarpaciu od 1000 zł, doradztwo techniczne.';
 			}
 		} elseif ( self::wc() && is_shop() ) {
-			$d = 'Sklep instalacyjny KC System: zbiorniki buforowe CO, zasobniki i wymienniki c.w.u. oraz akcesoria do pomp ciepła. Ceny brutto, dostawa na Podkarpaciu, doradztwo techniczne.';
+			$d = 'Zbiorniki buforowe CO i zasobniki c.w.u. Galmet i Termica, emaliowane i ze stali nierdzewnej. Ceny brutto, dostawa paletowa, gratis na Podkarpaciu od 1000 zł.';
 		} elseif ( is_tax() || is_category() || is_tag() ) {
 			$t = get_queried_object();
 			if ( $t && ! is_wp_error( $t ) ) {
@@ -343,7 +413,7 @@ final class KC_SEO {
 		$id  = 0;
 		if ( is_singular() ) {
 			$id = (int) get_post_thumbnail_id( get_queried_object_id() );
-		} elseif ( is_tax( 'product_cat' ) ) {
+		} elseif ( is_tax( array( 'product_cat', 'product_brand' ) ) ) {
 			$id = (int) get_term_meta( get_queried_object_id(), 'thumbnail_id', true );
 		}
 		if ( $id ) {
@@ -503,6 +573,10 @@ final class KC_SEO {
 				$items[] = array( $a->name, get_term_link( $a ) );
 			}
 			$items[] = array( $t->name, get_term_link( $t ) );
+		} elseif ( is_tax( 'product_brand' ) ) {
+			$t       = get_queried_object();
+			$items[] = array( 'Sklep', get_permalink( self::shop_id() ) );
+			$items[] = array( 'Marka ' . $t->name, get_term_link( $t ) );
 		} elseif ( is_singular() ) {
 			foreach ( array_reverse( get_post_ancestors( get_queried_object_id() ) ) as $pid ) {
 				$items[] = array( get_the_title( $pid ), get_permalink( $pid ) );
@@ -518,7 +592,7 @@ final class KC_SEO {
 		if ( is_singular( 'product' ) ) {
 			return 'ItemPage';
 		}
-		if ( ( self::wc() && is_shop() ) || is_tax( 'product_cat' ) ) {
+		if ( ( self::wc() && is_shop() ) || is_tax( array( 'product_cat', 'product_brand' ) ) ) {
 			return 'CollectionPage';
 		}
 		if ( is_page() ) {
@@ -600,7 +674,7 @@ final class KC_SEO {
 		}
 		// Lista produktów na stronach kolekcji.
 		$nodes_list = null;
-		if ( self::wc() && ( is_shop() || is_tax( 'product_cat' ) ) ) {
+		if ( self::wc() && ( is_shop() || is_tax( array( 'product_cat', 'product_brand' ) ) ) ) {
 			global $wp_query;
 			$els = array();
 			$pos = 0;
@@ -624,6 +698,10 @@ final class KC_SEO {
 				);
 				$page['mainEntity'] = array( '@id' => $url . '#itemlist' );
 			}
+		}
+		if ( is_tax( 'product_brand' ) ) {
+			$bt            = get_queried_object();
+			$page['about'] = array( '@type' => 'Brand', 'name' => $bt->name );
 		}
 		$nodes[] = $page;
 		if ( isset( $nodes_bc ) ) {
@@ -812,7 +890,6 @@ final class KC_SEO {
 		nocache_headers();
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		header( 'Cache-Control: public, max-age=3600' );
-		header( 'X-Robots-Tag: noindex' );
 		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput
 		exit;
 	}
@@ -860,6 +937,18 @@ final class KC_SEO {
 				}
 				$L[] = '';
 			}
+			if ( taxonomy_exists( 'product_brand' ) ) {
+				$brands = get_terms( array( 'taxonomy' => 'product_brand', 'hide_empty' => true ) );
+				if ( $brands && ! is_wp_error( $brands ) ) {
+					$L[] = '## Marki';
+					foreach ( $brands as $t ) {
+						$line = '- [' . $t->name . '](' . get_term_link( $t ) . ')';
+						$d    = self::trim_text( self::clean_text( term_description( $t->term_id, 'product_brand' ) ), 200 );
+						$L[]  = $d ? $line . ': ' . $d : $line;
+					}
+					$L[] = '';
+				}
+			}
 			$ids = wc_get_products( array( 'status' => 'publish', 'limit' => 100, 'return' => 'ids', 'orderby' => 'title', 'order' => 'ASC' ) );
 			if ( $ids ) {
 				$L[] = '## Produkty';
@@ -889,6 +978,15 @@ final class KC_SEO {
 				$L[] = '';
 			}
 		}
+		$posts = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 20 ) );
+		if ( $posts ) {
+			$L[] = '## Poradniki';
+			foreach ( $posts as $po ) {
+				$ex  = self::trim_text( self::clean_text( $po->post_excerpt ? $po->post_excerpt : $po->post_content ), 180 );
+				$L[] = '- [' . get_the_title( $po ) . '](' . get_permalink( $po ) . ')' . ( $ex ? ': ' . $ex : '' );
+			}
+			$L[] = '';
+		}
 		$L[]   = '## Informacje i zasady';
 		$pages = array( 'czas-dostawy', 'formy-platnosci', 'zwroty-i-reklamacje', 'regulamin-sklepu', 'faq', 'doradztwo-techniczne', 'jak-kupowac', 'gwarancja-i-serwis', 'kontakt', 'about-us', 'polityka-prywatnosci-2' );
 		foreach ( $pages as $slug ) {
@@ -909,3 +1007,8 @@ final class KC_SEO {
 }
 
 KC_SEO::init();
+
+register_deactivation_hook( __FILE__, function () {
+	wp_clear_scheduled_hook( 'kcseo_warm' );
+	wp_clear_scheduled_hook( 'kcseo_warm_once' );
+} );
