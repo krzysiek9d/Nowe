@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KC SEO i AI
  * Description: SEO, GEO i AIEO dla sklepu KC System: dane strukturalne (Schema.org), Open Graph, opisy meta, canonical, robots, mapa witryny, llms.txt.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: KC System
  * Requires PHP: 7.4
  * Text Domain: kc-seo
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KCSEO_VERSION', '1.0.2' );
+define( 'KCSEO_VERSION', '1.0.3' );
 
 final class KC_SEO {
 
@@ -307,6 +307,16 @@ final class KC_SEO {
 				},
 				$html
 			);
+			// Strona główna: starszy opis meta (z motywu/ustawień) zastępujemy opisem KC SEO.
+			if ( is_front_page() && self::description() ) {
+				$hp = stripos( $html, '</head>' );
+				if ( false !== $hp ) {
+					$h    = substr( $html, 0, $hp );
+					$h    = preg_replace( '#<meta\s+name=["\']description["\'][^>]*>\s*#i', '', $h );
+					$h    = preg_replace( '#<meta\s+(property|name)=["\'](og:description|twitter:description)["\'][^>]*>\s*#i', '', $h );
+					$html = $h . substr( $html, $hp );
+				}
+			}
 			$pos = stripos( $html, '</head>' );
 			if ( false === $pos ) {
 				return $orig;

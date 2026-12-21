@@ -21,6 +21,7 @@ Wtyczki → Dodaj nową → Wyślij wtyczkę → `kc-seo.zip` → Włącz. Po w�
 Dane firmy: filtr `kcseo_company` (tablica w `KC_SEO::company()`).
 
 ## Zmiany
+- 1.0.3: na stronie głównej opis meta i opisy OG/Twitter zawsze z KC SEO (zastępują starszy opis).
 - 1.0.2: strony marek, rozgrzewanie cache, llms.txt bez noindex, sekcje Marki i Poradniki w llms.txt, nowe opisy strony głównej i sklepu.
 - 1.0.1: spacje przy usuwaniu tagów w opisach.
 
